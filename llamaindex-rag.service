@@ -1,0 +1,66 @@
+[Unit]
+Description=LlamaIndex RAG System
+After=network.target
+
+[Service]
+Type=simple
+User=your_username
+WorkingDirectory=/path/to/your/project
+
+# 使用虚拟环境
+ExecStart=/path/to/your/project/.venv/bin/python api.py
+# 或者直接使用系统 Python
+# ExecStart=/usr/bin/python3 /path/to/your/project/api.py
+
+# 环境变量
+Environment="PYTHONUNBUFFERED=1"
+Environment="HOST=0.0.0.0"
+Environment="PORT=8000"
+
+# 自动重启配置
+Restart=always
+RestartSec=10
+
+# 日志配置
+StandardOutput=append:/var/log/llamaindex-rag/access.log
+StandardError=append:/var/log/llamaindex-rag/error.log
+
+# 资源限制
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
+
+# ==========================================
+# 使用说明
+# ==========================================
+# 1. 修改上面的路径为你项目的实际路径
+#    - User: 你的用户名
+#    - WorkingDirectory: 项目路径
+#    - ExecStart: Python 可执行文件路径
+#
+# 2. 复制服务文件:
+#    sudo cp llamaindex-rag.service /etc/systemd/system/
+#
+# 3. 创建日志目录:
+#    sudo mkdir -p /var/log/llamaindex-rag
+#    sudo chown your_username:your_username /var/log/llamaindex-rag
+#
+# 4. 重新加载 systemd:
+#    sudo systemctl daemon-reload
+#
+# 5. 启用服务（开机自启）:
+#    sudo systemctl enable llamaindex-rag
+#
+# 6. 管理命令:
+#    sudo systemctl start llamaindex-rag      # 启动服务
+#    sudo systemctl stop llamaindex-rag       # 停止服务
+#    sudo systemctl restart llamaindex-rag    # 重启服务
+#    sudo systemctl status llamaindex-rag     # 查看状态
+#    sudo journalctl -u llamaindex-rag -f     # 查看日志
+#    sudo systemctl reload llamaindex-rag    # 重载配置
+#
+# 7. 查看服务日志:
+#    sudo journalctl -u llamaindex-rag -n 100         # 最近100行
+#    sudo journalctl -u llamaindex-rag --since today  # 今天的日志
+#    sudo journalctl -u llamaindex-rag -f            # 实时查看

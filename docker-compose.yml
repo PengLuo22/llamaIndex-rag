@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  llamaindex-rag:
+    build: .
+    container_name: llamaindex-rag
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - HOST=0.0.0.0
+      - PORT=8000
+    volumes:
+      # 挂载知识库目录
+      - ./knowledge_base:/app/knowledge_base
+      # 挂载数据目录
+      - ./qdrant_data:/app/qdrant_data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - llamaindex-network
+
+networks:
+  llamaindex-network:
+    driver: bridge
+
+# ==========================================
+# 使用说明
+# ==========================================
+# 1. 构建镜像:
+#    docker-compose build
+#
+# 2. 启动服务:
+#    docker-compose up -d
+#
+# 3. 查看日志:
+#    docker-compose logs -f
+#
+# 4. 停止服务:
+#    docker-compose down
+#
+# 5. 重启服务:
+#    docker-compose restart
+#
+# 6. 查看状态:
+#    docker-compose ps
+#
+# 7. 进入容器:
+#    docker-compose exec llamaindex-rag bash
+#
+# 8. 更新代码后重新构建:
+#    docker-compose up -d --build

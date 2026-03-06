@@ -1,12 +1,28 @@
-langchain>=0.3.11
-langchain-community>=0.3.11
-langchain-openai>=0.2.12
-fastapi>=0.115.0
-uvicorn>=0.34.0
-python-multipart>=0.0.20
-pypdf>=5.0.0
-faiss-cpu>=1.9.0.post1
-pydantic>=2.10.0
-python-dotenv>=1.0.0
-aiofiles>=24.0.0
+# LlamaIndex RAG 项目依赖
+
+# 核心框架
+llama-index-core>=0.10.0
+llama-index-llms-openai-like>=0.1.0
+llama-index-embeddings-dashscope>=0.1.0
+llama-index-vector-stores-qdrant>=0.1.0
+llama-index-readers-file>=0.1.0
+
+# 向量数据库
+qdrant-client>=1.7.0
+
+# LLM API
+openai>=1.0.0  # DeepSeek API兼容OpenAI
 dashscope>=1.20.0
+
+# Web框架
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+
+# 文档处理
+pypdf>=3.17.0
+python-dotenv>=1.0.0
+
+# 工具
+pydantic>=2.5.0
+aiofiles>=23.2.0

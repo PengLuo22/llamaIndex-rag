@@ -1,44 +1,57 @@
 """
-配置文件 - 使用 DashScope（阿里云通义千问）
+配置文件 - LlamaIndex RAG系统
 """
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
 
+
 class Config:
-    # 基础配置
-    PDF_PATH = "浦发上海浦东发展银行西安分行个金客户经理考核办法.pdf"
-    VECTOR_STORE_PATH = "faiss_index"
-    CHUNK_SIZE = 500
-    CHUNK_OVERLAP = 50
-    TOP_K = 3  # 检索最相关的 K 个文档块
+    """应用配置"""
 
-    # DashScope API 配置
-    DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY", "")
+    # API配置
+    DASHSCOPE_API_KEY: str = os.getenv("DASHSCOPE_API_KEY", "")
+    DEEPSEEK_API_KEY: str = os.getenv("DEEPSEEK_API_KEY", "")
+    DEEPSEEK_BASE_URL: str = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
 
-    # 嵌入模型配置
-    # DashScope 支持的嵌入模型：text-embedding-v1, text-embedding-v2, text-embedding-v3
-    EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-v3")
+    # 模型配置
+    EMBEDDING_MODEL: str = os.getenv("EMBEDDING_MODEL", "text-embedding-v4")
+    LLM_MODEL: str = os.getenv("LLM_MODEL", "deepseek-v3")
+    LLM_TEMPERATURE: float = float(os.getenv("LLM_TEMPERATURE", "0.7"))
+    LLM_MAX_TOKENS: int = int(os.getenv("LLM_MAX_TOKENS", "2048"))
 
-    # LLM 配置 - 使用通义千问
-    # 可用模型: qwen-turbo, qwen-plus, qwen-max, qwen-max-longcontext
-    LLM_MODEL = os.getenv("LLM_MODEL", "qwen-plus")
-    LLM_TEMPERATURE = 0
+    # 向量数据库配置
+    QDRANT_PATH: str = os.getenv("QDRANT_PATH", "./qdrant_data")
+    QDRANT_COLLECTION: str = os.getenv("QDRANT_COLLECTION", "knowledge_base")
 
-    # 回答提示词模板
-    PROMPT_TEMPLATE = """你是一个专业的助手。请基于以下参考信息回答用户的问题。
+    # 文档处理配置
+    CHUNK_SIZE: int = int(os.getenv("CHUNK_SIZE", "512"))
+    CHUNK_OVERLAP: int = int(os.getenv("CHUNK_OVERLAP", "50"))
+    KNOWLEDGE_BASE_PATH: str = os.getenv("KNOWLEDGE_BASE_PATH", "./knowledge_base")
 
-参考信息：
-{context}
+    # 检索配置
+    TOP_K: int = int(os.getenv("TOP_K", "5"))
+    SIMILARITY_THRESHOLD: float = float(os.getenv("SIMILARITY_THRESHOLD", "0.6"))
 
-用户问题：{question}
+    # RAG Fusion配置
+    RAG_FUSION_QUERIES: int = int(os.getenv("RAG_FUSION_QUERIES", "3"))
 
-请遵循以下要求：
-1. 如果参考信息中包含答案，请清晰、准确地回答
-2. 如果参考信息不足以回答问题，请明确说明"抱歉，根据提供的参考信息，我无法回答这个问题"，不要编造答案
-3. 回答时请引用参考信息中的具体内容，注明出处（文件名和页码）
+    # 检索后排序配置
+    USE_RERANK: bool = os.getenv("USE_RERANK", "true").lower() == "true"
 
-回答："""
+    # 服务配置
+    HOST: str = os.getenv("HOST", "0.0.0.0")
+    PORT: int = int(os.getenv("PORT", "8000"))
+
+    @classmethod
+    def validate(cls) -> bool:
+        """验证配置"""
+        if not cls.DASHSCOPE_API_KEY:
+            raise ValueError("DASHSCOPE_API_KEY is required")
+        if not cls.DEEPSEEK_API_KEY:
+            raise ValueError("DEEPSEEK_API_KEY is required")
+        return True
+
 
 config = Config()
